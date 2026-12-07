@@ -302,9 +302,18 @@ export default function Home() {
           <p className="intro-heading"><span className="planner-company">베리굿 웨딩</span><em className="planner-name">김다애 플래너</em></p>
           <p className="intro-copy">처음 만나는 날부터 예식이 끝나는 순간까지<br />김다애 플래너가 두 분 곁에서 함께합니다.</p>
           <a className="rail-cta" href={kakaoChatUrl} target="_blank" rel="noreferrer">무료 상담 시작하기 <span>↗</span></a>
-          <nav className="rail-menu" aria-label="주요 메뉴">
-            {navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
-          </nav>
+          <details className="rail-menu">
+            <summary className="rail-menu-toggle">
+              사이트 메뉴 <span className="rail-menu-icon" aria-hidden="true" />
+            </summary>
+            <nav className="rail-menu-panel" aria-label="주요 메뉴">
+              <ul>
+                {navItems.map((item) => (
+                  <li key={item.href}><a href={item.href}>{item.label}</a></li>
+                ))}
+              </ul>
+            </nav>
+          </details>
           <div className="rail-foot"><span>DAAEPLAN</span><span>SEOUL · KOREA</span></div>
         </div>
       </aside>
