@@ -71,9 +71,64 @@ function getInstagramEmbedUrl(href: string) {
   }
 }
 
+function SiteMenu({ mobile = false }: { mobile?: boolean }) {
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  const toggleRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!mobile) return;
+    const menu = menuRef.current;
+    if (!menu) return;
+
+    function closeOutside(event: PointerEvent) {
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) {
+        menu.open = false;
+      }
+    }
+    function closeWithEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && menu?.open) {
+        menu.open = false;
+        toggleRef.current?.focus({ preventScroll: true });
+      }
+    }
+    const mobileViewport = window.matchMedia("(max-width: 1050px)");
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (!event.matches && menu) menu.open = false;
+    }
+
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeWithEscape);
+    mobileViewport.addEventListener("change", closeOnDesktop);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeWithEscape);
+      mobileViewport.removeEventListener("change", closeOnDesktop);
+    };
+  }, [mobile]);
+
+  return (
+    <details className={mobile ? "rail-menu mobile-menu" : "rail-menu"} id={mobile ? "mobile-menu" : undefined} ref={menuRef}>
+      <summary className="rail-menu-toggle" ref={toggleRef}>
+        {mobile ? "메뉴" : "사이트 메뉴"} <span className="rail-menu-icon" aria-hidden="true" />
+      </summary>
+      <nav className="rail-menu-panel" aria-label="주요 메뉴">
+        <ul>
+          {navItems.map((item) => (
+            <li key={item.href}>
+              <a href={item.href} onClick={mobile ? (event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                if (menuRef.current) menuRef.current.open = false;
+                document.getElementById(item.href.slice(1))?.focus({ preventScroll: true });
+              } : undefined}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  );
+}
+
 export default function Home() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const mobileMenuRef = useRef<HTMLDialogElement>(null);
   const [reviewPage, setReviewPage] = useState(1);
   const [selectedReview, setSelectedReview] = useState<BlogReview | null>(null);
   const [visibleBouquetCount, setVisibleBouquetCount] = useState(12);
@@ -89,15 +144,6 @@ export default function Home() {
   const reviewPageStart = Math.min(Math.max(reviewPage - 2, 1), Math.max(totalReviewPages - 4, 1));
   const visibleReviewPages = Array.from({ length: Math.min(5, totalReviewPages) }, (_, index) => reviewPageStart + index);
   const visibleReviews = blogReviews.slice((reviewPage - 1) * reviewsPerPage, reviewPage * reviewsPerPage);
-
-  useEffect(() => {
-    const mobile = window.matchMedia("(max-width: 1050px)");
-    function closeOnDesktop(event: MediaQueryListEvent) {
-      if (!event.matches) mobileMenuRef.current?.close();
-    }
-    mobile.addEventListener("change", closeOnDesktop);
-    return () => mobile.removeEventListener("change", closeOnDesktop);
-  }, []);
 
   useEffect(() => {
     if (!selectedReview) return;
@@ -281,11 +327,6 @@ export default function Home() {
     setSelectedSketchIndex((current) => current === null ? current : (current + offset + sketchPosts.length) % sketchPosts.length);
   }
 
-  function openMobileMenu() {
-    mobileMenuRef.current?.showModal();
-    setMobileMenuOpen(true);
-  }
-
   const selectedReviewIndex = selectedReview ? blogReviews.findIndex((review) => review.href === selectedReview.href) : -1;
   const selectedBouquetIndex = selectedBouquet ? bouquetPosts.findIndex((post) => post.href === selectedBouquet.href) : -1;
   const selectedSketch = selectedSketchIndex === null ? null : sketchPosts[selectedSketchIndex];
@@ -302,57 +343,15 @@ export default function Home() {
           <p className="intro-heading"><span className="planner-company">베리굿 웨딩</span><em className="planner-name">김다애 플래너</em></p>
           <p className="intro-copy">처음 만나는 날부터 예식이 끝나는 순간까지<br />김다애 플래너가 두 분 곁에서 함께합니다.</p>
           <a className="rail-cta" href={kakaoChatUrl} target="_blank" rel="noreferrer">무료 상담 시작하기 <span>↗</span></a>
-          <details className="rail-menu">
-            <summary className="rail-menu-toggle">
-              사이트 메뉴 <span className="rail-menu-icon" aria-hidden="true" />
-            </summary>
-            <nav className="rail-menu-panel" aria-label="주요 메뉴">
-              <ul>
-                {navItems.map((item) => (
-                  <li key={item.href}><a href={item.href}>{item.label}</a></li>
-                ))}
-              </ul>
-            </nav>
-          </details>
+          <SiteMenu />
           <div className="rail-foot"><span>DAAEPLAN</span><span>SEOUL · KOREA</span></div>
         </div>
       </aside>
 
       <main className="app-frame" id="home">
         <div className="mobile-menu-bar">
-          <button className="mobile-menu-trigger" type="button" onClick={openMobileMenu} aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded={mobileMenuOpen}>
-            <span className="mobile-menu-icon" aria-hidden="true"><span /></span> 메뉴
-          </button>
+          <SiteMenu mobile />
         </div>
-
-        <dialog
-          className="mobile-menu-dialog"
-          id="mobile-menu"
-          ref={mobileMenuRef}
-          aria-label="주요 메뉴"
-          onClose={() => setMobileMenuOpen(false)}
-          onClick={(event) => {
-            if (event.target !== event.currentTarget) return;
-            const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
-            if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
-              event.currentTarget.close();
-            }
-          }}
-        >
-          <div className="mobile-menu-header">
-            <p>DAAEPLAN</p>
-            <button type="button" onClick={() => mobileMenuRef.current?.close()} autoFocus>닫기 <span aria-hidden="true">×</span></button>
-          </div>
-          <nav aria-label="페이지 섹션">
-            {navItems.map((item) => (
-              <a key={item.href} href={item.href} onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                mobileMenuRef.current?.close();
-                document.getElementById(item.href.slice(1))?.focus({ preventScroll: true });
-              }}>{item.label}</a>
-            ))}
-          </nav>
-        </dialog>
 
         <section className="about-section" id="about" aria-labelledby="about-title" tabIndex={-1}>
           <div className="about-photo-wrap">
