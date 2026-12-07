@@ -5,10 +5,10 @@ import { blogReviews, type BlogReview } from "./blog-reviews.generated";
 import { bouquetPosts, type BouquetPost } from "./bouquet-posts.generated";
 
 const navItems = [
+  { label: "플래너 소개", href: "#about" },
   { label: "실제 진행 후기", href: "#reviews" },
   { label: "다애플 부케", href: "#bouquet" },
   { label: "다애플 스케치", href: "#sketch" },
-  { label: "플래너 소개", href: "#about" },
   { label: "인스타그램", href: "#instagram" },
   { label: "상담 문의", href: "#consult" },
 ];
@@ -72,6 +72,8 @@ function getInstagramEmbedUrl(href: string) {
 }
 
 export default function Home() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDialogElement>(null);
   const [reviewPage, setReviewPage] = useState(1);
   const [selectedReview, setSelectedReview] = useState<BlogReview | null>(null);
   const [visibleBouquetCount, setVisibleBouquetCount] = useState(12);
@@ -87,6 +89,15 @@ export default function Home() {
   const reviewPageStart = Math.min(Math.max(reviewPage - 2, 1), Math.max(totalReviewPages - 4, 1));
   const visibleReviewPages = Array.from({ length: Math.min(5, totalReviewPages) }, (_, index) => reviewPageStart + index);
   const visibleReviews = blogReviews.slice((reviewPage - 1) * reviewsPerPage, reviewPage * reviewsPerPage);
+
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 1050px)");
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (!event.matches) mobileMenuRef.current?.close();
+    }
+    mobile.addEventListener("change", closeOnDesktop);
+    return () => mobile.removeEventListener("change", closeOnDesktop);
+  }, []);
 
   useEffect(() => {
     if (!selectedReview) return;
@@ -270,49 +281,125 @@ export default function Home() {
     setSelectedSketchIndex((current) => current === null ? current : (current + offset + sketchPosts.length) % sketchPosts.length);
   }
 
+  function openMobileMenu() {
+    mobileMenuRef.current?.showModal();
+    setMobileMenuOpen(true);
+  }
+
   const selectedReviewIndex = selectedReview ? blogReviews.findIndex((review) => review.href === selectedReview.href) : -1;
   const selectedBouquetIndex = selectedBouquet ? bouquetPosts.findIndex((post) => post.href === selectedBouquet.href) : -1;
   const selectedSketch = selectedSketchIndex === null ? null : sketchPosts[selectedSketchIndex];
 
   return (
-    <main className="site-shell">
-      <aside className="intro-rail" aria-label="디어리 웨딩 소개">
+    <div className="site-shell">
+      <aside className="intro-rail" aria-label="다애플랜">
         <div className="intro-inner">
           <a className="brand-lockup" href="#reviews" aria-label="실제 진행 후기 보기">
             <span className="brand-mark">D</span>
             <span>한분 한분 정성 플래닝<br />실제 진행 후기</span>
           </a>
           <p className="eyebrow">WEDDING, MADE PERSONAL</p>
-          <h1><span className="planner-company">베리굿 웨딩</span><em className="planner-name">김다애 플래너</em></h1>
+          <p className="intro-heading"><span className="planner-company">베리굿 웨딩</span><em className="planner-name">김다애 플래너</em></p>
           <p className="intro-copy">처음 만나는 날부터 예식이 끝나는 순간까지<br />김다애 플래너가 두 분 곁에서 함께합니다.</p>
           <a className="rail-cta" href={kakaoChatUrl} target="_blank" rel="noreferrer">무료 상담 시작하기 <span>↗</span></a>
+          <nav className="rail-menu" aria-label="주요 메뉴">
+            {navItems.map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
+          </nav>
           <div className="rail-foot"><span>DAAEPLAN</span><span>SEOUL · KOREA</span></div>
         </div>
       </aside>
 
-      <section className="app-frame">
-        <header className="topbar">
-          <a className="wordmark" href="#home" aria-label="다애플랜 홈">D A A E P L A N</a>
-          <nav aria-label="주요 메뉴">
-            {navItems.map((item) => <a key={item.label} href={item.href}>{item.label}</a>)}
-          </nav>
-        </header>
+      <main className="app-frame" id="home">
+        <div className="mobile-menu-bar">
+          <button className="mobile-menu-trigger" type="button" onClick={openMobileMenu} aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded={mobileMenuOpen}>
+            <span className="mobile-menu-icon" aria-hidden="true"><span /></span> 메뉴
+          </button>
+        </div>
 
-        <section className="hero" id="home">
-          <div className="hero-photo" role="img" aria-label="넓은 초원에서 손을 잡고 걷는 신랑 신부의 항공 사진" />
-          <div className="hero-shade" />
-          <div className="hero-content">
-            <p>YOUR PERSONAL WEDDING PLANNER</p>
-            <h2>둘의 취향을 듣고<br />한 편의 결혼을 만듭니다</h2>
-            <p className="hero-planner-name">베리굿 김다애 플래너</p>
-            <a href="#about">플래너 만나보기 <span>→</span></a>
+        <dialog
+          className="mobile-menu-dialog"
+          id="mobile-menu"
+          ref={mobileMenuRef}
+          aria-label="주요 메뉴"
+          onClose={() => setMobileMenuOpen(false)}
+          onClick={(event) => {
+            if (event.target !== event.currentTarget) return;
+            const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+            if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
+              event.currentTarget.close();
+            }
+          }}
+        >
+          <div className="mobile-menu-header">
+            <p>DAAEPLAN</p>
+            <button type="button" onClick={() => mobileMenuRef.current?.close()} autoFocus>닫기 <span aria-hidden="true">×</span></button>
           </div>
-          <div className="hero-index"><b>DAAE KIM</b><span /><small>WEDDING PLANNER</small></div>
+          <nav aria-label="페이지 섹션">
+            {navItems.map((item) => (
+              <a key={item.href} href={item.href} onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                mobileMenuRef.current?.close();
+                document.getElementById(item.href.slice(1))?.focus({ preventScroll: true });
+              }}>{item.label}</a>
+            ))}
+          </nav>
+        </dialog>
+
+        <section className="about-section" id="about" aria-labelledby="about-title" tabIndex={-1}>
+          <div className="about-photo-wrap">
+            <img src="/kim-daae-planner.jpg" alt="김다애 웨딩플래너 프로필" />
+            <span>11 YEARS<br />WITH COUPLES</span>
+          </div>
+          <div className="about-copy">
+            <p className="section-kicker">ABOUT THE PLANNER</p>
+            <h1 id="about-title">안녕하세요,<br />김다애 플래너입니다.</h1>
+            <blockquote>“좋은 결혼 준비는 더 많은 선택이 아니라,<br />두 사람에게 꼭 맞는 선택을 남기는 일이라고 믿어요.”</blockquote>
+            <p>정해진 패키지보다 두 분의 생활 방식과 취향을 먼저 듣습니다. 예산과 일정은 현실적으로, 중요한 장면은 두 분답게 지켜낼 수 있도록 처음부터 본식까지 한 사람이 책임지고 동행합니다.</p>
+            <div className="about-tags"><span>#1:1전담</span><span>#예산설계</span><span>#취향큐레이션</span><span>#본식동행</span></div>
+            <a className="line-link" href="#consult">김다애 플래너와 상담하기 <span>↗</span></a>
+          </div>
         </section>
 
-        <section className="review-section" id="reviews">
+        <section className="fact-grid" aria-label="플래너 주요 경력">
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <p>
+                <b
+                  className="fact-counter"
+                  data-count-target={fact.target}
+                  data-count-suffix={fact.suffix}
+                  data-count-format={fact.format}
+                  aria-hidden="true"
+                >{fact.value}</b>
+                <span aria-hidden="true">{fact.unit}</span>
+                <span className="sr-only">{fact.value}{fact.unit}</span>
+              </p>
+              <small>{fact.label}</small>
+            </div>
+          ))}
+        </section>
+
+        <section className="process-section" id="process">
+          <div className="section-title center">
+            <p>DAAEPLAN SPECIAL BENEFITS</p>
+            <h2>다애플래너만의<br />특별한 혜택</h2>
+          </div>
+          <div className="process-list">
+            {benefits.map((item) => (
+              <article key={item.step}>
+                <span>{item.step}</span>
+                <div>
+                  <h3>{item.title}</h3>
+                  {item.details && <ul className="benefit-details">{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="review-section" id="reviews" aria-labelledby="reviews-title" tabIndex={-1}>
           <div className="section-title split light">
-            <div><p>NAVER BLOG STORIES</p><h2>한분 한분 정성 플래닝<br />실제 진행 후기</h2></div>
+            <div><p>NAVER BLOG STORIES</p><h2 id="reviews-title">한분 한분 정성 플래닝<br />실제 진행 후기</h2></div>
             <div className="naver-blog-lockup"><b>N</b><span>NAVER BLOG<small>실제 후기 사례 모음</small></span></div>
           </div>
           <div className="review-list">
@@ -372,9 +459,9 @@ export default function Home() {
           </div>
         )}
 
-        <section className="bouquet-section" id="bouquet">
+        <section className="bouquet-section" id="bouquet" aria-labelledby="bouquet-title" tabIndex={-1}>
           <div className="section-title split">
-            <div><p>DAAEPL BOUQUET ARCHIVE</p><h2>인스타 부케 맛집,<br />부케보고 찾아오는 웨딩 플래너<br />#다애플부케</h2></div>
+            <div><p>DAAEPL BOUQUET ARCHIVE</p><h2 id="bouquet-title">인스타 부케 맛집,<br />부케보고 찾아오는 웨딩 플래너<br />#다애플부케</h2></div>
             <a className="bouquet-hashtag" href="https://www.instagram.com/explore/tags/%EB%8B%A4%EC%95%A0%ED%94%8C%EB%B6%80%EC%BC%80/" target="_blank" rel="noreferrer">#다애플부케 <span>↗</span></a>
           </div>
           <div className="bouquet-grid">
@@ -415,9 +502,9 @@ export default function Home() {
           </div>
         )}
 
-        <section className="sketch-section" id="sketch">
+        <section className="sketch-section" id="sketch" aria-labelledby="sketch-title" tabIndex={-1}>
           <div className="section-title split">
-            <div><p>DAAEPLAN WEDDING SKETCH</p><h2>현장에서 직접 추억을<br />그려드리는 다애플 스케치</h2></div>
+            <div><p>DAAEPLAN WEDDING SKETCH</p><h2 id="sketch-title">현장에서 직접 추억을<br />그려드리는 다애플 스케치</h2></div>
             <span>드레스 투어의 선택과 이유를<br />한눈에 볼 수 있는 기록입니다.</span>
           </div>
           <div className="sketch-grid">
@@ -464,63 +551,9 @@ export default function Home() {
           </div>
         )}
 
-        <div className="planner-section-group" id="about">
-          <section className="about-section">
-            <div className="about-photo-wrap">
-              <img src="/kim-daae-planner.jpg" alt="김다애 웨딩플래너 프로필" />
-              <span>11 YEARS<br />WITH COUPLES</span>
-            </div>
-            <div className="about-copy">
-              <p className="section-kicker">ABOUT THE PLANNER</p>
-              <h2>안녕하세요,<br />김다애 플래너입니다.</h2>
-              <blockquote>“좋은 결혼 준비는 더 많은 선택이 아니라,<br />두 사람에게 꼭 맞는 선택을 남기는 일이라고 믿어요.”</blockquote>
-              <p>정해진 패키지보다 두 분의 생활 방식과 취향을 먼저 듣습니다. 예산과 일정은 현실적으로, 중요한 장면은 두 분답게 지켜낼 수 있도록 처음부터 본식까지 한 사람이 책임지고 동행합니다.</p>
-              <div className="about-tags"><span>#1:1전담</span><span>#예산설계</span><span>#취향큐레이션</span><span>#본식동행</span></div>
-              <a className="line-link" href="#consult">김다애 플래너와 상담하기 <span>↗</span></a>
-            </div>
-          </section>
-
-          <section className="fact-grid" aria-label="플래너 주요 경력">
-            {facts.map((fact) => (
-              <div key={fact.label}>
-                <p>
-                  <b
-                    className="fact-counter"
-                    data-count-target={fact.target}
-                    data-count-suffix={fact.suffix}
-                    data-count-format={fact.format}
-                    aria-hidden="true"
-                  >{fact.value}</b>
-                  <span aria-hidden="true">{fact.unit}</span>
-                  <span className="sr-only">{fact.value}{fact.unit}</span>
-                </p>
-                <small>{fact.label}</small>
-              </div>
-            ))}
-          </section>
-
-          <section className="process-section" id="process">
-            <div className="section-title center">
-              <p>DAAEPLAN SPECIAL BENEFITS</p>
-              <h2>다애플래너만의<br />특별한 혜택</h2>
-            </div>
-            <div className="process-list">
-              {benefits.map((item) => (
-                <article key={item.step}>
-                  <span>{item.step}</span>
-                  <div>
-                    <h3>{item.title}</h3>
-                    {item.details && <ul className="benefit-details">{item.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>}
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        </div>
-
-        <section className="instagram-section" id="instagram">
+        <section className="instagram-section" id="instagram" aria-labelledby="instagram-title" tabIndex={-1}>
           <div className="section-title split">
-            <div><p>PLANNER&apos;S INSTAGRAM</p><h2>준비의 순간을<br />가장 가까이에서</h2></div>
+            <div><p>PLANNER&apos;S INSTAGRAM</p><h2 id="instagram-title">준비의 순간을<br />가장 가까이에서</h2></div>
             <a className="instagram-handle" href={instagramUrl} target="_blank" rel="noreferrer">@daae_gi <span>↗</span></a>
           </div>
           <div className="instagram-grid">
@@ -533,9 +566,9 @@ export default function Home() {
           <p className="instagram-note">드레스 투어, 현장 셋업, 본식 케어까지 매주 새로운 이야기를 기록합니다.</p>
         </section>
 
-        <section className="consult-section" id="consult">
+        <section className="consult-section" id="consult" aria-labelledby="consult-title" tabIndex={-1}>
             <div className="consult-intro">
-              <p>KAKAO OPEN CHAT</p><h2>두 분의 이야기를<br />카카오톡으로 들려주세요</h2><span>복잡한 양식 없이 오픈채팅에서 편하게 상담을 시작할 수 있습니다.</span>
+              <p>KAKAO OPEN CHAT</p><h2 id="consult-title">두 분의 이야기를<br />카카오톡으로 들려주세요</h2><span>복잡한 양식 없이 오픈채팅에서 편하게 상담을 시작할 수 있습니다.</span>
             </div>
             <div className="kakao-consult-card">
               <div className="kakao-consult-copy">
@@ -556,12 +589,7 @@ export default function Home() {
         </footer>
 
         <a className="chat-button" href={kakaoChatUrl} target="_blank" rel="noreferrer" aria-label="카카오톡 오픈채팅 상담">1:1<span>톡상담</span></a>
-        <nav className="bottom-nav" aria-label="모바일 하단 메뉴">
-          {[{ label: "홈", href: "#home", icon: "⌂" }, { label: "소개", href: "#about", icon: "D" }, { label: "후기", href: "#reviews", icon: "♡" }, { label: "상담", href: "#consult", icon: "✦" }].map((item, index) => (
-            <a key={item.label} href={item.href} className={index === 0 ? "active" : ""}><span>{item.icon}</span>{item.label}</a>
-          ))}
-        </nav>
-      </section>
-    </main>
+      </main>
+    </div>
   );
 }

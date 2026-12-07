@@ -83,6 +83,36 @@ try {
       "</body>",
       `<script>
         (() => {
+          const menuTrigger = document.querySelector(".mobile-menu-trigger");
+          const mobileMenu = document.getElementById("mobile-menu");
+          if (menuTrigger && mobileMenu) {
+            menuTrigger.addEventListener("click", () => {
+              mobileMenu.showModal();
+              menuTrigger.setAttribute("aria-expanded", "true");
+            });
+            mobileMenu.addEventListener("close", () => {
+              menuTrigger.setAttribute("aria-expanded", "false");
+            });
+            mobileMenu.querySelector("button").addEventListener("click", () => mobileMenu.close());
+            mobileMenu.addEventListener("click", (event) => {
+              if (event.target !== mobileMenu) return;
+              const { left, right, top, bottom } = mobileMenu.getBoundingClientRect();
+              if (event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom) {
+                mobileMenu.close();
+              }
+            });
+            mobileMenu.querySelectorAll("nav a").forEach((link) => {
+              link.addEventListener("click", (event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                mobileMenu.close();
+                document.getElementById(link.hash.slice(1))?.focus({ preventScroll: true });
+              });
+            });
+            window.matchMedia("(max-width: 1050px)").addEventListener("change", (event) => {
+              if (!event.matches) mobileMenu.close();
+            });
+          }
+
           const reviews = ${reviewsPayload};
           const reviewsPerPage = 3;
           const totalReviewPages = Math.ceil(reviews.length / reviewsPerPage);
