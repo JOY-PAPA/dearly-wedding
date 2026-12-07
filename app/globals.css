@@ -98,6 +98,7 @@ img { display: block; max-width: 100%; }
   cursor: pointer;
 }
 .rail-menu-toggle::-webkit-details-marker { display: none; }
+.rail-menu-label { white-space: nowrap; }
 .rail-menu-icon { position: relative; flex: 0 0 22px; height: 22px; color: var(--violet); }
 .rail-menu-icon::before, .rail-menu-icon::after {
   content: "";
@@ -388,7 +389,7 @@ footer > small { color: #6e6175; font-size: 8px; letter-spacing: .08em; }
     position: absolute;
     top: calc(8px + env(safe-area-inset-top));
     left: max(16px, env(safe-area-inset-left));
-    width: min(124px, calc(100% - 32px));
+    width: min(168px, calc(100% - 32px));
     max-width: calc(100% - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right)));
     margin: 0;
   }

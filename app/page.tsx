@@ -109,7 +109,8 @@ function SiteMenu({ mobile = false }: { mobile?: boolean }) {
   return (
     <details className={mobile ? "rail-menu mobile-menu" : "rail-menu"} id={mobile ? "mobile-menu" : undefined} ref={menuRef}>
       <summary className="rail-menu-toggle" ref={toggleRef}>
-        {mobile ? "메뉴" : "다애플 이야기"} <span className="rail-menu-icon" aria-hidden="true" />
+        <span className="rail-menu-label">다애플 이야기</span>
+        <span className="rail-menu-icon" aria-hidden="true" />
       </summary>
       <nav className="rail-menu-panel" aria-label="주요 메뉴">
         <ul>
@@ -353,21 +354,6 @@ export default function Home() {
           <SiteMenu mobile />
         </div>
 
-        <section className="about-section" id="about" aria-labelledby="about-title" tabIndex={-1}>
-          <div className="about-photo-wrap">
-            <img src="/kim-daae-planner.jpg" alt="김다애 웨딩플래너 프로필" />
-            <span>11 YEARS<br />WITH COUPLES</span>
-          </div>
-          <div className="about-copy">
-            <p className="section-kicker">ABOUT THE PLANNER</p>
-            <h1 id="about-title">안녕하세요,<br />김다애 플래너입니다.</h1>
-            <blockquote>“좋은 결혼 준비는 더 많은 선택이 아니라,<br />두 사람에게 꼭 맞는 선택을 남기는 일이라고 믿어요.”</blockquote>
-            <p>정해진 패키지보다 두 분의 생활 방식과 취향을 먼저 듣습니다. 예산과 일정은 현실적으로, 중요한 장면은 두 분답게 지켜낼 수 있도록 처음부터 본식까지 한 사람이 책임지고 동행합니다.</p>
-            <div className="about-tags"><span>#1:1전담</span><span>#예산설계</span><span>#취향큐레이션</span><span>#본식동행</span></div>
-            <a className="line-link" href="#consult">김다애 플래너와 상담하기 <span>↗</span></a>
-          </div>
-        </section>
-
         <section className="fact-grid" aria-label="플래너 주요 경력">
           {facts.map((fact) => (
             <div key={fact.label}>
@@ -385,6 +371,21 @@ export default function Home() {
               <small>{fact.label}</small>
             </div>
           ))}
+        </section>
+
+        <section className="about-section" id="about" aria-labelledby="about-title" tabIndex={-1}>
+          <div className="about-photo-wrap">
+            <img src="/kim-daae-planner.jpg" alt="김다애 웨딩플래너 프로필" />
+            <span>11 YEARS<br />WITH COUPLES</span>
+          </div>
+          <div className="about-copy">
+            <p className="section-kicker">ABOUT THE PLANNER</p>
+            <h1 id="about-title">안녕하세요,<br />김다애 플래너입니다.</h1>
+            <blockquote>“좋은 결혼 준비는 더 많은 선택이 아니라,<br />두 사람에게 꼭 맞는 선택을 남기는 일이라고 믿어요.”</blockquote>
+            <p>정해진 패키지보다 두 분의 생활 방식과 취향을 먼저 듣습니다. 예산과 일정은 현실적으로, 중요한 장면은 두 분답게 지켜낼 수 있도록 처음부터 본식까지 한 사람이 책임지고 동행합니다.</p>
+            <div className="about-tags"><span>#1:1전담</span><span>#예산설계</span><span>#취향큐레이션</span><span>#본식동행</span></div>
+            <a className="line-link" href="#consult">김다애 플래너와 상담하기 <span>↗</span></a>
+          </div>
         </section>
 
         <section className="process-section" id="process">
