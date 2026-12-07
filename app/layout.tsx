@@ -1,12 +1,5 @@
 import type { Metadata } from "next";
-import { Noto_Sans_KR } from "next/font/google";
 import "./globals.css";
-
-const notoSans = Noto_Sans_KR({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-noto-sans-kr",
-});
 
 const siteUrl = "https://www.kimdaae.com";
 const title = "김다애 플래너│한분 한분 정성 플래닝";
@@ -35,7 +28,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
-      <body className={notoSans.variable}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }
