@@ -109,7 +109,7 @@ function SiteMenu({ mobile = false }: { mobile?: boolean }) {
   return (
     <details className={mobile ? "rail-menu mobile-menu" : "rail-menu"} id={mobile ? "mobile-menu" : undefined} ref={menuRef}>
       <summary className="rail-menu-toggle" ref={toggleRef}>
-        {mobile ? "메뉴" : "사이트 메뉴"} <span className="rail-menu-icon" aria-hidden="true" />
+        {mobile ? "메뉴" : "다애플 이야기"} <span className="rail-menu-icon" aria-hidden="true" />
       </summary>
       <nav className="rail-menu-panel" aria-label="주요 메뉴">
         <ul>

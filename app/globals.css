@@ -66,7 +66,7 @@ img { display: block; max-width: 100%; }
   --rail-icon-spring: linear(0, .201, .56, .856, 1.024, 1.083, 1.077, 1.048, 1.02, 1.002, .994, .993, 1);
   --rail-link-spring: linear(0, .164, .468, .741, .924, 1.019, 1.051, 1.05, 1.035, 1.019, 1.007, 1.001, 1);
   align-self: flex-start;
-  width: min(150px, 100%);
+  width: min(168px, 100%);
   max-width: 100%;
   margin-top: 20px;
   overflow: clip;
@@ -79,7 +79,7 @@ img { display: block; max-width: 100%; }
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .rail-menu {
-    background: linear-gradient(140deg, rgba(255, 252, 253, .78), rgba(244, 221, 240, .66));
+    background: linear-gradient(140deg, rgba(255, 252, 253, .70), rgba(244, 221, 240, .58));
     -webkit-backdrop-filter: blur(18px) saturate(145%);
     backdrop-filter: blur(18px) saturate(145%);
   }
